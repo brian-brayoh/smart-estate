@@ -1,0 +1,52 @@
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --primary:       #0D6E6E;
+  --primary-light: #1A9090;
+  --primary-dark:  #094F4F;
+  --accent:        #F5A623;
+  --success:       #2E7D52;
+  --warning:       #D97706;
+  --danger:        #DC2626;
+  --info:          #1D4ED8;
+
+  --bg:            #F4F6F8;
+  --surface:       #FFFFFF;
+  --border:        #E2E8F0;
+  --text:          #1A1A2E;
+  --text-2:        #64748B;
+  --text-3:        #94A3B8;
+
+  --radius-sm: 6px;
+  --radius:    10px;
+  --radius-lg: 14px;
+
+  --shadow-sm: 0 1px 3px rgba(0,0,0,.07);
+  --shadow:    0 4px 12px rgba(0,0,0,.08);
+}
+
+html, body { height: 100%; font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); font-size: 15px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+
+a { color: inherit; text-decoration: none; }
+button { font-family: inherit; cursor: pointer; border: none; background: none; }
+input, select, textarea { font-family: inherit; }
+
+/* Utility classes */
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 20px; }
+.badge { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+.badge-pending  { background: #FEF3C7; color: #92400E; }
+.badge-assigned { background: #DBEAFE; color: #1E40AF; }
+.badge-completed { background: #D1FAE5; color: #065F46; }
+.badge-expected  { background: #DBEAFE; color: #1E40AF; }
+.badge-checked_in { background: #D1FAE5; color: #065F46; }
+.badge-checked_out { background: #F1F5F9; color: #64748B; }
+.badge-occupied  { background: #D1FAE5; color: #065F46; }
+.badge-vacant    { background: #F1F5F9; color: #64748B; }
+.badge-low       { background: #D1FAE5; color: #065F46; }
+.badge-medium    { background: #FEF3C7; color: #92400E; }
+.badge-high      { background: #FEE2E2; color: #991B1B; }
+
+.text-muted  { color: var(--text-2); }
+.text-small  { font-size: 13px; }
+.font-semibold { font-weight: 600; }
+.font-bold     { font-weight: 700; }

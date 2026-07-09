@@ -1,0 +1,81 @@
+import { Router } from 'express'
+import { authenticate, authorize } from '../middleware/auth'
+import * as authCtrl from '../controllers/auth.controller'
+import * as housesCtrl from '../controllers/houses.controller'
+import * as tenantsCtrl from '../controllers/tenants.controller'
+import * as paymentsCtrl from '../controllers/payments.controller'
+import * as maintenanceCtrl from '../controllers/maintenance.controller'
+import * as visitorsCtrl from '../controllers/visitors.controller'
+import * as estatesCtrl from '../controllers/estates.controller'
+import * as managersCtrl from '../controllers/managers.controller'
+import * as smsCtrl from '../controllers/sms.controller'
+import * as noticesCtrl from '../controllers/notices.controller'
+
+const router = Router()
+
+// ── Auth ──────────────────────────────────────────────
+router.post('/auth/login', authCtrl.login)
+router.get('/auth/me', authenticate, authCtrl.me)
+router.get('/auth/my-estate', authenticate, authCtrl.myEstate)
+router.post('/auth/change-password', authenticate, authCtrl.changePassword)
+router.post('/auth/update-email', authenticate, authCtrl.updateEmail)
+
+// ── Houses ────────────────────────────────────────────
+router.get('/houses', authenticate, authorize('SUPER_ADMIN', 'MANAGER'), housesCtrl.getHouses)
+router.get('/houses/:id', authenticate, authorize('SUPER_ADMIN', 'MANAGER'), housesCtrl.getHouseById)
+router.post('/houses', authenticate, authorize('SUPER_ADMIN', 'MANAGER'), housesCtrl.createHouse)
+router.patch('/houses/:id', authenticate, authorize('SUPER_ADMIN', 'MANAGER'), housesCtrl.updateHouse)
+
+// ── Tenants ───────────────────────────────────────────
+router.get('/tenants', authenticate, authorize('SUPER_ADMIN', 'MANAGER'), tenantsCtrl.getTenants)
+router.get('/tenants/:id', authenticate, authorize('SUPER_ADMIN', 'MANAGER'), tenantsCtrl.getTenantById)
+router.post('/tenants', authenticate, authorize('SUPER_ADMIN', 'MANAGER'), tenantsCtrl.createTenant)
+router.patch('/tenants/:id/deactivate', authenticate, authorize('SUPER_ADMIN', 'MANAGER'), tenantsCtrl.deactivateTenant)
+router.patch('/tenants/:id/reactivate', authenticate, authorize('SUPER_ADMIN', 'MANAGER'), tenantsCtrl.reactivateTenant)
+router.patch('/tenants/:id/move-out', authenticate, authorize('SUPER_ADMIN', 'MANAGER'), tenantsCtrl.markMovedOut)
+router.patch('/tenants/:id/transfer', authenticate, authorize('SUPER_ADMIN', 'MANAGER'), tenantsCtrl.transferHouse)
+router.delete('/tenants/:id', authenticate, authorize('SUPER_ADMIN', 'MANAGER'), tenantsCtrl.deleteTenant)
+
+// ── Rent Payments ─────────────────────────────────────
+router.get('/payments', authenticate, authorize('SUPER_ADMIN', 'MANAGER'), paymentsCtrl.getPayments)
+router.post('/payments', authenticate, authorize('SUPER_ADMIN', 'MANAGER'), paymentsCtrl.recordPayment)
+router.get('/payments/status/:tenantId', authenticate, paymentsCtrl.getTenantRentStatus)
+
+// ── Maintenance ───────────────────────────────────────
+router.get('/maintenance', authenticate, authorize('SUPER_ADMIN', 'MANAGER'), maintenanceCtrl.getRequests)
+router.get('/maintenance/my', authenticate, authorize('TENANT'), maintenanceCtrl.getMyRequests)
+router.post('/maintenance', authenticate, authorize('TENANT'), maintenanceCtrl.createRequest)
+router.patch('/maintenance/:id/status', authenticate, authorize('SUPER_ADMIN', 'MANAGER'), maintenanceCtrl.updateStatus)
+
+// ── Visitors ──────────────────────────────────────────
+router.get('/visitors/today', authenticate, authorize('GUARD', 'MANAGER', 'SUPER_ADMIN'), visitorsCtrl.getTodaysVisitors)
+router.get('/visitors/my', authenticate, authorize('TENANT'), visitorsCtrl.getMyVisitors)
+router.post('/visitors', authenticate, authorize('TENANT'), visitorsCtrl.registerVisitor)
+router.patch('/visitors/:id/check-in', authenticate, authorize('GUARD'), visitorsCtrl.checkIn)
+router.patch('/visitors/:id/check-out', authenticate, authorize('GUARD'), visitorsCtrl.checkOut)
+
+// ── Estates ───────────────────────────────────────────
+router.get('/estates', authenticate, authorize('SUPER_ADMIN'), estatesCtrl.getEstates)
+router.get('/estates/:id', authenticate, authorize('SUPER_ADMIN'), estatesCtrl.getEstateById)
+router.post('/estates', authenticate, authorize('SUPER_ADMIN'), estatesCtrl.createEstate)
+router.patch('/estates/:id', authenticate, authorize('SUPER_ADMIN'), estatesCtrl.updateEstate)
+router.delete('/estates/:id', authenticate, authorize('SUPER_ADMIN'), estatesCtrl.deleteEstate)
+
+// ── Managers ──────────────────────────────────────────
+router.get('/managers', authenticate, authorize('SUPER_ADMIN'), managersCtrl.getManagers)
+router.post('/managers', authenticate, authorize('SUPER_ADMIN'), managersCtrl.createManager)
+router.delete('/managers/:id', authenticate, authorize('SUPER_ADMIN'), managersCtrl.deleteManager)
+
+// ── SMS Reminders ─────────────────────────────────────
+router.post('/sms/remind/:tenantId', authenticate, authorize('SUPER_ADMIN', 'MANAGER'), smsCtrl.sendReminderToTenant)
+router.post('/sms/remind-all', authenticate, authorize('SUPER_ADMIN', 'MANAGER'), smsCtrl.sendBulkReminders)
+router.get('/sms/logs', authenticate, authorize('SUPER_ADMIN', 'MANAGER'), smsCtrl.getReminderLogs)
+
+// ── Notices ───────────────────────────────────────────
+router.get('/notices', authenticate, noticesCtrl.getNotices)
+router.post('/notices', authenticate, authorize('SUPER_ADMIN', 'MANAGER'), noticesCtrl.createNotice)
+router.patch('/notices/:id', authenticate, authorize('SUPER_ADMIN', 'MANAGER'), noticesCtrl.updateNotice)
+router.patch('/notices/:id/pin', authenticate, authorize('SUPER_ADMIN', 'MANAGER'), noticesCtrl.togglePin)
+router.delete('/notices/:id', authenticate, authorize('SUPER_ADMIN', 'MANAGER'), noticesCtrl.deleteNotice)
+
+export default router
