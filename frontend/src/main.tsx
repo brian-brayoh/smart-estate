@@ -16,6 +16,7 @@ import EstatesPage from './pages/estates/EstatesPage'
 import ProfilePage from './pages/profile/ProfilePage'
 import RemindersPage from './pages/reminders/RemindersPage'
 import NoticeBoardPage from './pages/notices/NoticeBoardPage'
+import AuditPage from './pages/audit/AuditPage'
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth()
@@ -37,6 +38,7 @@ function App() {
             <Route path="profile" element={<ProfilePage />} />
             <Route path="reminders" element={<RemindersPage />} />
             <Route path="notices" element={<NoticeBoardPage />} />
+            <Route path="audit" element={<AuditPage />} />
             <Route path="houses" element={<HousesPage />} />
             <Route path="tenants" element={<TenantsPage />} />
             <Route path="rent" element={<RentPage />} />

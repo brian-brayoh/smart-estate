@@ -63,9 +63,10 @@ model User {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  tenant Tenant?
-  estate Estate? @relation("ManagerEstate")
-  notices Notice[] @relation("NoticeAuthor")
+  tenant  Tenant?
+  estate  Estate?   @relation("ManagerEstate")
+  notices Notice[]  @relation("NoticeAuthor")
+  auditLogs AuditLog[]
 }
 
 model Estate {
@@ -181,4 +182,21 @@ model Notice {
 
   estate Estate @relation(fields: [estateId], references: [id])
   author User   @relation("NoticeAuthor", fields: [authorId], references: [id])
+}
+
+model AuditLog {
+  id         Int      @id @default(autoincrement())
+  userId     Int
+  userEmail  String
+  userName   String
+  userRole   String
+  action     String   // e.g. CREATE_TENANT, LOGIN, DELETE_NOTICE
+  entity     String   // e.g. Tenant, House, Notice
+  entityId   String?  // id of affected record
+  details    String?  // JSON string with extra context
+  ipAddress  String?
+  estateId   Int?
+  createdAt  DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id])
 }

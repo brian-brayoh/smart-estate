@@ -11,6 +11,7 @@ const links: Record<string, { path: string; label: string; icon: string }[]> = {
     { path: '/visitors', label: 'Visitors', icon: '👥' },
     { path: '/notices', label: 'Notice Board', icon: '📢' },
     { path: '/reminders', label: 'SMS Reminders', icon: '📱' },
+    { path: '/audit', label: 'Audit Logs', icon: '🗂' },
   ],
   MANAGER: [
     { path: '/dashboard', label: 'Dashboard', icon: '🏠' },
@@ -21,6 +22,7 @@ const links: Record<string, { path: string; label: string; icon: string }[]> = {
     { path: '/visitors', label: 'Visitors', icon: '👥' },
     { path: '/notices', label: 'Notice Board', icon: '📢' },
     { path: '/reminders', label: 'SMS Reminders', icon: '📱' },
+    { path: '/audit', label: 'Audit Logs', icon: '🗂' },
   ],
   TENANT: [
     { path: '/dashboard', label: 'My Home', icon: '🏠' },

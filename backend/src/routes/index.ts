@@ -1,5 +1,6 @@
 import { Router } from 'express'
 import { authenticate, authorize } from '../middleware/auth'
+import { auditMiddleware } from '../middleware/auditMiddleware'
 import * as authCtrl from '../controllers/auth.controller'
 import * as housesCtrl from '../controllers/houses.controller'
 import * as tenantsCtrl from '../controllers/tenants.controller'
@@ -10,8 +11,12 @@ import * as estatesCtrl from '../controllers/estates.controller'
 import * as managersCtrl from '../controllers/managers.controller'
 import * as smsCtrl from '../controllers/sms.controller'
 import * as noticesCtrl from '../controllers/notices.controller'
+import * as auditCtrl from '../controllers/audit.controller'
 
 const router = Router()
+
+// Apply audit middleware to all authenticated routes
+router.use(auditMiddleware)
 
 // ── Auth ──────────────────────────────────────────────
 router.post('/auth/login', authCtrl.login)
@@ -77,5 +82,9 @@ router.post('/notices', authenticate, authorize('SUPER_ADMIN', 'MANAGER'), notic
 router.patch('/notices/:id', authenticate, authorize('SUPER_ADMIN', 'MANAGER'), noticesCtrl.updateNotice)
 router.patch('/notices/:id/pin', authenticate, authorize('SUPER_ADMIN', 'MANAGER'), noticesCtrl.togglePin)
 router.delete('/notices/:id', authenticate, authorize('SUPER_ADMIN', 'MANAGER'), noticesCtrl.deleteNotice)
+
+// ── Audit Logs ────────────────────────────────────────
+router.get('/audit', authenticate, authorize('SUPER_ADMIN', 'MANAGER'), auditCtrl.getLogs)
+router.get('/audit/stats', authenticate, authorize('SUPER_ADMIN', 'MANAGER'), auditCtrl.getLogStats)
 
 export default router
