@@ -24,7 +24,7 @@ export async function login(req: Request, res: Response) {
   const token = jwt.sign(
     { userId: user.id, role: user.role, email: user.email },
     process.env.JWT_SECRET!,
-    { expiresIn: process.env.JWT_EXPIRES_IN || '7d' }
+    { expiresIn: (process.env.JWT_EXPIRES_IN || '7d') as jwt.SignOptions['expiresIn'] }
   )
 
   // Audit login
@@ -110,7 +110,7 @@ export async function updateEmail(req: Request & { user?: any }, res: Response) 
   const token = jwt.sign(
     { userId: user.id, role: user.role, email: newEmail },
     process.env.JWT_SECRET!,
-    { expiresIn: process.env.JWT_EXPIRES_IN || '7d' }
+    { expiresIn: (process.env.JWT_EXPIRES_IN || '7d') as jwt.SignOptions['expiresIn'] }
   )
 
   return res.json({ message: 'Email updated successfully', token, user: { id: user.id, name: user.name, email: newEmail, role: user.role } })

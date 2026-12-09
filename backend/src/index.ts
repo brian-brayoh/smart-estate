@@ -1,17 +1,11 @@
-import 'dotenv/config'
-import express from 'express'
-import cors from 'cors'
+import app from './app'
 import cron from 'node-cron'
-import routes from './routes'
 import { runScheduledReminders } from './controllers/sms.controller'
 
-const app = express()
-const PORT = process.env.PORT || 3000
+// Local / long-running server. On Vercel, /api/index.js serves `app` instead
+// and Vercel Cron calls /api/cron/rent-reminders.
 
-app.use(cors({ origin: process.env.CLIENT_URL || 'http://localhost:5173', credentials: true }))
-app.use(express.json())
-app.use('/api', routes)
-app.get('/health', (_, res) => res.json({ status: 'ok', timestamp: new Date().toISOString() }))
+const PORT = process.env.PORT || 3000
 
 cron.schedule('0 8 25 * *', async () => {
   console.log('[Cron] Triggering monthly rent reminders...')

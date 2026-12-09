@@ -144,6 +144,7 @@ export async function getReminderLogs(req: AuthRequest, res: Response) {
 export async function runScheduledReminders() {
   try {
     const tenants = await prisma.tenant.findMany({
+      where: { status: 'ACTIVE' }, // don't remind tenants who have moved out
       include: {
         user: true,
         house: { include: { estate: true } },
@@ -175,7 +176,9 @@ export async function runScheduledReminders() {
     }
 
     console.log(`[SMS Cron] Done — sent: ${sent}, failed: ${failed}`)
+    return { sent, failed }
   } catch (err) {
     console.error('[SMS Cron] Error:', err)
+    return { sent: 0, failed: 0, error: String(err) }
   }
 }

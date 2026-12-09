@@ -12,6 +12,8 @@ import * as managersCtrl from '../controllers/managers.controller'
 import * as smsCtrl from '../controllers/sms.controller'
 import * as noticesCtrl from '../controllers/notices.controller'
 import * as auditCtrl from '../controllers/audit.controller'
+import * as staffCtrl from '../controllers/staff.controller'
+import * as mpesaCtrl from '../controllers/mpesa.controller'
 
 const router = Router()
 
@@ -44,7 +46,26 @@ router.delete('/tenants/:id', authenticate, authorize('SUPER_ADMIN', 'MANAGER'),
 // ── Rent Payments ─────────────────────────────────────
 router.get('/payments', authenticate, authorize('SUPER_ADMIN', 'MANAGER'), paymentsCtrl.getPayments)
 router.post('/payments', authenticate, authorize('SUPER_ADMIN', 'MANAGER'), paymentsCtrl.recordPayment)
+router.get('/payments/my-status', authenticate, authorize('TENANT'), paymentsCtrl.getMyRentStatus)
 router.get('/payments/status/:tenantId', authenticate, paymentsCtrl.getTenantRentStatus)
+
+// ── M-Pesa ────────────────────────────────────────────
+router.post('/mpesa/stk-push', authenticate, authorize('TENANT', 'MANAGER', 'SUPER_ADMIN'), mpesaCtrl.initiateStkPush)
+router.get('/mpesa/transactions', authenticate, authorize('MANAGER', 'SUPER_ADMIN'), mpesaCtrl.listTransactions)
+router.get('/mpesa/transactions/:id', authenticate, mpesaCtrl.getTransactionStatus)
+router.post('/mpesa/transactions/:id/allocate', authenticate, authorize('SUPER_ADMIN'), mpesaCtrl.allocateTransaction)
+router.post('/mpesa/register-c2b', authenticate, authorize('SUPER_ADMIN'), mpesaCtrl.registerC2B)
+
+// Safaricom callbacks — public, protected by the secret in the path.
+// (Daraja rejects callback URLs that contain "mpesa", hence "pay-hooks".)
+router.post('/pay-hooks/stk/:secret', mpesaCtrl.stkCallback)
+router.post('/pay-hooks/c2b/validate/:secret', mpesaCtrl.c2bValidation)
+router.post('/pay-hooks/c2b/confirm/:secret', mpesaCtrl.c2bConfirmation)
+
+// ── Estate staff (guards, caretakers) ─────────────────
+router.get('/staff', authenticate, authorize('SUPER_ADMIN', 'MANAGER'), staffCtrl.getStaff)
+router.post('/staff', authenticate, authorize('SUPER_ADMIN', 'MANAGER'), staffCtrl.createStaff)
+router.delete('/staff/:id', authenticate, authorize('SUPER_ADMIN', 'MANAGER'), staffCtrl.deleteStaff)
 
 // ── Maintenance ───────────────────────────────────────
 router.get('/maintenance', authenticate, authorize('SUPER_ADMIN', 'MANAGER'), maintenanceCtrl.getRequests)

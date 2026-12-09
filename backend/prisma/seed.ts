@@ -92,12 +92,13 @@ async function main() {
   // Guard
   await prisma.user.upsert({
     where: { email: 'guard@smartestate.co.ke' },
-    update: {},
+    update: { staffEstateId: estate.id },
     create: {
       name: 'Moses Kamau',
       email: 'guard@smartestate.co.ke',
       password: await hash('guard123'),
       role: Role.GUARD,
+      staffEstateId: estate.id,
     },
   })
 

@@ -17,6 +17,7 @@ import ProfilePage from './pages/profile/ProfilePage'
 import RemindersPage from './pages/reminders/RemindersPage'
 import NoticeBoardPage from './pages/notices/NoticeBoardPage'
 import AuditPage from './pages/audit/AuditPage'
+import StaffPage from './pages/staff/StaffPage'
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth()
@@ -44,6 +45,7 @@ function App() {
             <Route path="rent" element={<RentPage />} />
             <Route path="maintenance" element={<MaintenancePage />} />
             <Route path="visitors" element={<VisitorsPage />} />
+            <Route path="staff" element={<StaffPage />} />
           </Route>
           <Route path="*" element={<Navigate to="/dashboard" replace />} />
         </Routes>

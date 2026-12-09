@@ -29,31 +29,60 @@ export async function getPayments(req: AuthRequest, res: Response) {
   }
 }
 
-export async function getTenantRentStatus(req: AuthRequest, res: Response) {
-  try {
-    const estateId = await resolveEstateScope(req.user!)
-    const tenantId = Number(req.params.tenantId)
-    const tenant = await prisma.tenant.findUnique({
-      where: { id: tenantId },
-      include: { house: true, payments: { orderBy: { paymentDate: 'desc' }, take: 12 } },
-    })
-    if (!tenant) return res.status(404).json({ message: 'Tenant not found' })
-    if (estateId && tenant.house.estateId !== estateId) {
-      return res.status(403).json({ message: 'Access denied' })
-    }
-    const monthlyRent = tenant.house.rent
-    const currentMonth = new Date().toISOString().slice(0, 7)
-    const paidThisMonth = tenant.payments
-      .filter(p => p.monthPaid === currentMonth)
-      .reduce((sum, p) => sum + p.amount, 0)
-    return res.json({
+export async function buildRentStatus(tenantId: number) {
+  const tenant = await prisma.tenant.findUnique({
+    where: { id: tenantId },
+    include: { house: true, payments: { orderBy: { paymentDate: 'desc' }, take: 12 } },
+  })
+  if (!tenant) return null
+  const monthlyRent = tenant.house.rent
+  const currentMonth = new Date().toISOString().slice(0, 7)
+  const paidThisMonth = tenant.payments
+    .filter(p => p.monthPaid === currentMonth)
+    .reduce((sum, p) => sum + p.amount, 0)
+  return {
+    tenant,
+    status: {
+      tenantId: tenant.id,
+      houseNumber: tenant.house.houseNumber,
+      phone: tenant.phone,
       monthlyRent, paidThisMonth,
       balance: Math.max(0, monthlyRent - paidThisMonth),
       currentMonth, history: tenant.payments,
-    })
+    },
+  }
+}
+
+export async function getTenantRentStatus(req: AuthRequest, res: Response) {
+  try {
+    const tenantId = Number(req.params.tenantId)
+    const result = await buildRentStatus(tenantId)
+    if (!result) return res.status(404).json({ message: 'Tenant not found' })
+
+    // Tenants may only see their own rent status
+    if (req.user!.role === 'TENANT') {
+      if (result.tenant.userId !== req.user!.userId) return res.status(403).json({ message: 'Access denied' })
+      return res.json(result.status)
+    }
+    if (req.user!.role !== 'SUPER_ADMIN' && req.user!.role !== 'MANAGER') {
+      return res.status(403).json({ message: 'Access denied' })
+    }
+    const estateId = await resolveEstateScope(req.user!)
+    if (estateId && result.tenant.house.estateId !== estateId) {
+      return res.status(403).json({ message: 'Access denied' })
+    }
+    return res.json(result.status)
   } catch (e: any) {
     return res.status(403).json({ message: e.message })
   }
+}
+
+// GET /payments/my-status — the logged-in tenant's own rent status
+export async function getMyRentStatus(req: AuthRequest, res: Response) {
+  const tenant = await prisma.tenant.findUnique({ where: { userId: req.user!.userId } })
+  if (!tenant) return res.status(404).json({ message: 'Tenant profile not found' })
+  const result = await buildRentStatus(tenant.id)
+  return res.json(result!.status)
 }
 
 export async function recordPayment(req: AuthRequest, res: Response) {

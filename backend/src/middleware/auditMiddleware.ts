@@ -29,12 +29,15 @@ const ROUTE_AUDIT_MAP: { method: string; pattern: RegExp; action: AuditAction; e
   { method: 'DELETE', pattern: /\/managers\/\d+/,              action: 'DELETE_MANAGER',           entity: 'Manager' },
   { method: 'POST',   pattern: /\/sms\/remind-all/,            action: 'SEND_BULK_SMS',            entity: 'SMS' },
   { method: 'POST',   pattern: /\/sms\/remind\/\d+/,           action: 'SEND_SMS_REMINDER',        entity: 'SMS' },
+  { method: 'POST',   pattern: /\/staff$/,                     action: 'CREATE_STAFF',             entity: 'Staff' },
+  { method: 'DELETE', pattern: /\/staff\/\d+/,                 action: 'DELETE_STAFF',             entity: 'Staff' },
+  { method: 'POST',   pattern: /\/mpesa\/stk-push$/,           action: 'MPESA_STK_PUSH',           entity: 'MpesaTransaction' },
+  { method: 'POST',   pattern: /\/mpesa\/transactions\/\d+\/allocate/, action: 'MPESA_ALLOCATE',  entity: 'MpesaTransaction' },
 ]
 
 export function auditMiddleware(req: AuthRequest, res: Response, next: NextFunction) {
-  // Only log authenticated requests
-  if (!req.user) return next()
-
+  // NOTE: this middleware runs before `authenticate`, so req.user is not set yet.
+  // We check for it inside the response hook instead, once authentication has run.
   const path = req.path
   const method = req.method
 
@@ -48,7 +51,7 @@ export function auditMiddleware(req: AuthRequest, res: Response, next: NextFunct
   // Hook into response to only log successful actions (2xx)
   const originalJson = res.json.bind(res)
   res.json = function (body) {
-    if (res.statusCode >= 200 && res.statusCode < 300) {
+    if (req.user && res.statusCode >= 200 && res.statusCode < 300) {
       // Fire and forget — don't await
       auditLog(req.user!, match.action, match.entity, req, {
         entityId,

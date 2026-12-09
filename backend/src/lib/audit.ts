@@ -14,6 +14,8 @@ export type AuditAction =
   | 'CREATE_NOTICE' | 'UPDATE_NOTICE' | 'DELETE_NOTICE' | 'PIN_NOTICE'
   | 'CREATE_MANAGER' | 'DELETE_MANAGER'
   | 'SEND_SMS_REMINDER' | 'SEND_BULK_SMS'
+  | 'CREATE_STAFF' | 'DELETE_STAFF'
+  | 'MPESA_STK_PUSH' | 'MPESA_PAYMENT_RECEIVED' | 'MPESA_ALLOCATE'
 
 export async function auditLog(
   user: JwtPayload,

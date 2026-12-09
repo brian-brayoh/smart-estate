@@ -55,7 +55,26 @@ export async function registerVisitor(req: AuthRequest, res: Response) {
   return res.status(201).json(visitor)
 }
 
+// Guards may only check visitors in/out at their own estate
+async function assertVisitorInScope(req: AuthRequest, res: Response): Promise<boolean> {
+  try {
+    const estateId = await resolveEstateScope(req.user!)
+    const visitor = await prisma.visitor.findUnique({
+      where: { id: Number(req.params.id) },
+      include: { tenant: { include: { house: true } } },
+    })
+    if (!visitor) { res.status(404).json({ message: 'Visitor not found' }); return false }
+    if (estateId && visitor.tenant.house.estateId !== estateId) {
+      res.status(403).json({ message: 'Access denied' }); return false
+    }
+    return true
+  } catch (e: any) {
+    res.status(403).json({ message: e.message }); return false
+  }
+}
+
 export async function checkIn(req: AuthRequest, res: Response) {
+  if (!(await assertVisitorInScope(req, res))) return
   const visitor = await prisma.visitor.update({
     where: { id: Number(req.params.id) },
     data: { status: 'CHECKED_IN', checkIn: new Date() },
@@ -64,6 +83,7 @@ export async function checkIn(req: AuthRequest, res: Response) {
 }
 
 export async function checkOut(req: AuthRequest, res: Response) {
+  if (!(await assertVisitorInScope(req, res))) return
   const visitor = await prisma.visitor.update({
     where: { id: Number(req.params.id) },
     data: { status: 'CHECKED_OUT', checkOut: new Date() },

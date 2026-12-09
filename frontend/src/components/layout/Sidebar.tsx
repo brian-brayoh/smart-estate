@@ -7,6 +7,8 @@ const links: Record<string, { path: string; label: string; icon: string }[]> = {
     { path: '/estates', label: 'Estates', icon: '🏘' },
     { path: '/houses', label: 'Houses', icon: '🏢' },
     { path: '/tenants', label: 'Tenants', icon: '👤' },
+    { path: '/rent', label: 'Rent & M-Pesa', icon: '💳' },
+    { path: '/staff', label: 'Staff', icon: '🛡' },
     { path: '/maintenance', label: 'Maintenance', icon: '🔧' },
     { path: '/visitors', label: 'Visitors', icon: '👥' },
     { path: '/notices', label: 'Notice Board', icon: '📢' },
@@ -18,6 +20,7 @@ const links: Record<string, { path: string; label: string; icon: string }[]> = {
     { path: '/houses', label: 'Houses', icon: '🏢' },
     { path: '/tenants', label: 'Tenants', icon: '👤' },
     { path: '/rent', label: 'Rent', icon: '💳' },
+    { path: '/staff', label: 'Staff', icon: '🛡' },
     { path: '/maintenance', label: 'Maintenance', icon: '🔧' },
     { path: '/visitors', label: 'Visitors', icon: '👥' },
     { path: '/notices', label: 'Notice Board', icon: '📢' },
@@ -33,6 +36,10 @@ const links: Record<string, { path: string; label: string; icon: string }[]> = {
   ],
   GUARD: [
     { path: '/visitors', label: 'Visitors', icon: '👥' },
+    { path: '/notices', label: 'Notice Board', icon: '📢' },
+  ],
+  CARETAKER: [
+    { path: '/notices', label: 'Notice Board', icon: '📢' },
   ],
 }
 
@@ -53,8 +60,13 @@ export default function Sidebar() {
     }}>
       {/* Logo */}
       <div style={{ padding: '24px 20px', borderBottom: '1px solid rgba(255,255,255,.1)' }}>
-        <div style={{ color: '#fff', fontWeight: 700, fontSize: 18 }}>🏘 Smart Estate</div>
-        <div style={{ color: 'rgba(255,255,255,.5)', fontSize: 12, marginTop: 4 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <img src="/logo-mark-white.svg" alt="" width={32} height={32} />
+          <div style={{ color: '#fff', fontWeight: 700, fontSize: 18, letterSpacing: -0.3 }}>
+            Smart <span style={{ color: 'var(--accent)' }}>Estate</span>
+          </div>
+        </div>
+        <div style={{ color: 'rgba(255,255,255,.5)', fontSize: 12, marginTop: 8, paddingLeft: 42 }}>
           {user?.role?.replace('_', ' ')}
         </div>
       </div>

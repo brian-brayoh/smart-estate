@@ -30,8 +30,10 @@ export default function LoginPage() {
       <div style={{ width: '100%', maxWidth: 400 }}>
         {/* Brand */}
         <div style={{ textAlign: 'center', marginBottom: 32 }}>
-          <div style={{ fontSize: 40, marginBottom: 8 }}>🏘</div>
-          <h1 style={{ fontSize: 24, fontWeight: 700, color: 'var(--text)' }}>Smart Estate</h1>
+          <img src="/logo-mark.svg" alt="" width={64} height={64} style={{ marginBottom: 12 }} />
+          <h1 style={{ fontSize: 24, fontWeight: 700, color: 'var(--text)', letterSpacing: -0.4 }}>
+            Smart <span style={{ color: 'var(--primary)' }}>Estate</span>
+          </h1>
           <p style={{ color: 'var(--text-2)', fontSize: 14, marginTop: 4 }}>Sign in to your account</p>
         </div>
 

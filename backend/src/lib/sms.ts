@@ -54,3 +54,11 @@ export function buildThankYouMessage(params: {
   const firstName = tenantName.split(' ')[0]
   return `Dear ${firstName}, thank you for paying your rent of KES ${amount.toLocaleString()} for house ${houseNumber} for ${monthPaid}. Payment received. - Smart Estate`
 }
+
+export function buildMpesaReceiptMessage(params: {
+  tenantName: string; houseNumber: string; amount: number; monthPaid: string; receipt?: string | null
+}): string {
+  const { tenantName, houseNumber, amount, monthPaid, receipt } = params
+  const firstName = tenantName.split(' ')[0]
+  return `Dear ${firstName}, we have received KES ${amount.toLocaleString()} via M-Pesa${receipt ? ` (${receipt})` : ''} for house ${houseNumber}, rent for ${monthPaid}. Thank you. - Smart Estate`
+}

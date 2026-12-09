@@ -130,8 +130,6 @@ export default function AuditPage() {
     return 'just now'
   }
 
-  const uniqueActions = [...new Set(logs.map(l => l.action))]
-  const uniqueEntities = [...new Set(logs.map(l => l.entity))]
 
   return (
     <div>

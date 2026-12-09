@@ -78,7 +78,14 @@ Go to **http://localhost:5173**
 | POST   | /api/tenants                  | Admin, Manager      |
 | GET    | /api/payments                 | Admin, Manager      |
 | POST   | /api/payments                 | Admin, Manager      |
-| GET    | /api/payments/status/:id      | All                 |
+| GET    | /api/payments/status/:id      | Admin, Manager, own Tenant |
+| GET    | /api/payments/my-status       | Tenant              |
+| POST   | /api/mpesa/stk-push           | Tenant, Manager, Admin |
+| GET    | /api/mpesa/transactions       | Admin, Manager      |
+| GET    | /api/mpesa/transactions/:id   | Owner / estate      |
+| POST   | /api/mpesa/transactions/:id/allocate | Admin        |
+| POST   | /api/mpesa/register-c2b       | Admin               |
+| GET/POST/DELETE | /api/staff           | Admin, Manager      |
 | GET    | /api/maintenance              | Admin, Manager      |
 | GET    | /api/maintenance/my           | Tenant              |
 | POST   | /api/maintenance              | Tenant              |
@@ -89,8 +96,46 @@ Go to **http://localhost:5173**
 | PATCH  | /api/visitors/:id/check-in    | Guard               |
 | PATCH  | /api/visitors/:id/check-out   | Guard               |
 
+## M-Pesa rent payments (Daraja)
+Tenants pay from the **Rent** page (STK Push — the PIN prompt pops up on their phone), or through the
+paybill using their **house number as the account number**. Both are recorded automatically and the
+tenant gets an SMS receipt. Managers can also send a prompt to a tenant ("Request via M-Pesa").
+
+**Setup (sandbox)**
+1. Create an app at https://developer.safaricom.co.ke and copy the Consumer Key/Secret into `backend/.env`
+   (see the `MPESA_*` keys in `.env.example`). The sandbox shortcode `174379` and passkey are already filled in.
+2. Set `MPESA_CALLBACK_SECRET` to any long random string.
+3. Local dev works **without** a public URL: the app confirms STK payments by querying Daraja.
+   For callbacks and paybill (C2B), expose the API with `ngrok http 3000`, put the https URL in
+   `MPESA_CALLBACK_BASE_URL`, restart, then (as Super Admin) call `POST /api/mpesa/register-c2b` once.
+
+Paybill payments whose account number doesn't match a house land under **Unmatched paybill payments**
+on the Super Admin's Rent page, to be assigned to a tenant.
+
+**Going live:** switch `MPESA_ENV=production`, use your own paybill/till, passkey and production keys,
+and register C2B URLs again.
+
+## Deploying to Vercel (smartestate.bmmcreations.co.ke)
+One Vercel project serves both: the React app from `frontend/dist`, and the Express API as a serverless
+function at `/api` (`api/index.js` → `backend/src/app.ts`). Rent reminders run via Vercel Cron
+(`vercel.json`) instead of node-cron. The build runs `prisma migrate deploy`, so new migrations apply on deploy.
+
+1. Import the repo in Vercel — **Root Directory: `./`** (repo root), Framework Preset: **Other**.
+   `vercel.json` sets the install/build commands and output folder.
+2. Environment variables: everything from `backend/.env`, plus
+   `NODE_ENV=production`, `CLIENT_URL=https://smartestate.bmmcreations.co.ke`,
+   `MPESA_CALLBACK_BASE_URL=https://smartestate.bmmcreations.co.ke`, `CRON_SECRET=<random>`.
+3. Domains → add `smartestate.bmmcreations.co.ke`, then at your DNS host add
+   `CNAME  smartestate  →  cname.vercel-dns.com`.
+4. As Super Admin, call `POST /api/mpesa/register-c2b` once so paybill payments reach the live URL.
+
+## Estate staff
+Managers add guards and caretakers under **Staff**. Staff are tied to one estate and only see that estate's data.
+
 ## Next steps
-- [ ] M-Pesa Daraja API integration for online rent payments
+- [x] M-Pesa Daraja API integration for online rent payments
+- [ ] Arrears carried over across months + PDF tenant statements
+- [ ] Caretaker job assignment for maintenance requests
 - [ ] Email notifications (nodemailer or Resend)
 - [ ] Estates management UI for Super Admin
 - [ ] Change password flow

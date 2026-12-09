@@ -1,5 +1,6 @@
 generator client {
-  provider = "prisma-client-js"
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "rhel-openssl-3.0.x"]
 }
 
 datasource db {
@@ -44,6 +45,24 @@ enum VisitorStatus {
   CHECKED_OUT
 }
 
+enum PaymentMethod {
+  MANUAL
+  MPESA_STK
+  MPESA_PAYBILL
+}
+
+enum MpesaTxType {
+  STK
+  C2B
+}
+
+enum MpesaTxStatus {
+  PENDING
+  COMPLETED
+  FAILED
+  UNMATCHED
+}
+
 enum NoticeCategory {
   GENERAL
   WATER
@@ -55,18 +74,23 @@ enum NoticeCategory {
 }
 
 model User {
-  id        Int      @id @default(autoincrement())
-  name      String
-  email     String   @unique
-  password  String
-  role      Role
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id            Int      @id @default(autoincrement())
+  name          String
+  email         String   @unique
+  password      String
+  role          Role
+  phone         String?
+  // Estate this staff member (GUARD / CARETAKER) works at.
+  // Managers stay linked via Estate.managerId; tenants via their house.
+  staffEstateId Int?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
 
-  tenant  Tenant?
-  estate  Estate?   @relation("ManagerEstate")
-  notices Notice[]  @relation("NoticeAuthor")
-  auditLogs AuditLog[]
+  tenant      Tenant?
+  estate      Estate?    @relation("ManagerEstate")
+  staffEstate Estate?    @relation("EstateStaff", fields: [staffEstateId], references: [id])
+  notices     Notice[]   @relation("NoticeAuthor")
+  auditLogs   AuditLog[]
 }
 
 model Estate {
@@ -76,9 +100,10 @@ model Estate {
   managerId Int?     @unique
   createdAt DateTime @default(now())
 
-  manager User?   @relation("ManagerEstate", fields: [managerId], references: [id])
+  manager User?    @relation("ManagerEstate", fields: [managerId], references: [id])
   houses  House[]
   notices Notice[]
+  staff   User[]   @relation("EstateStaff")
 }
 
 model House {
@@ -106,24 +131,53 @@ model Tenant {
   status      TenantStatus @default(ACTIVE)
   createdAt   DateTime     @default(now())
 
-  user         User          @relation(fields: [userId], references: [id])
-  house        House         @relation(fields: [houseId], references: [id])
+  user         User               @relation(fields: [userId], references: [id])
+  house        House              @relation(fields: [houseId], references: [id])
   payments     RentPayment[]
   maintenance  Maintenance[]
   visitors     Visitor[]
   smsReminders SmsReminder[]
+  mpesaTxs     MpesaTransaction[]
 }
 
 model RentPayment {
-  id          Int      @id @default(autoincrement())
+  id          Int           @id @default(autoincrement())
   tenantId    Int
   amount      Float
-  paymentDate DateTime @default(now())
+  paymentDate DateTime      @default(now())
   monthPaid   String
   reference   String?
-  createdAt   DateTime @default(now())
+  method      PaymentMethod @default(MANUAL)
+  createdAt   DateTime      @default(now())
 
-  tenant Tenant @relation(fields: [tenantId], references: [id])
+  tenant  Tenant            @relation(fields: [tenantId], references: [id])
+  mpesaTx MpesaTransaction?
+}
+
+model MpesaTransaction {
+  id                Int           @id @default(autoincrement())
+  type              MpesaTxType
+  status            MpesaTxStatus @default(PENDING)
+  tenantId          Int?
+  paymentId         Int?          @unique
+  phone             String
+  amount            Float
+  accountRef        String
+  monthPaid         String
+  checkoutRequestId String?       @unique
+  merchantRequestId String?
+  mpesaReceipt      String?       @unique
+  payerName         String?
+  resultCode        Int?
+  resultDesc        String?
+  rawCallback       String?
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+
+  tenant  Tenant?      @relation(fields: [tenantId], references: [id])
+  payment RentPayment? @relation(fields: [paymentId], references: [id])
+
+  @@index([status])
 }
 
 model Maintenance {
@@ -185,18 +239,18 @@ model Notice {
 }
 
 model AuditLog {
-  id         Int      @id @default(autoincrement())
-  userId     Int
-  userEmail  String
-  userName   String
-  userRole   String
-  action     String   // e.g. CREATE_TENANT, LOGIN, DELETE_NOTICE
-  entity     String   // e.g. Tenant, House, Notice
-  entityId   String?  // id of affected record
-  details    String?  // JSON string with extra context
-  ipAddress  String?
-  estateId   Int?
-  createdAt  DateTime @default(now())
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  userEmail String
+  userName  String
+  userRole  String
+  action    String // e.g. CREATE_TENANT, LOGIN, DELETE_NOTICE
+  entity    String // e.g. Tenant, House, Notice
+  entityId  String? // id of affected record
+  details   String? // JSON string with extra context
+  ipAddress String?
+  estateId  Int?
+  createdAt DateTime @default(now())
 
   user User @relation(fields: [userId], references: [id])
 }
