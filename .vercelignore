@@ -1,0 +1,11 @@
+# Never upload secrets or local installs (Vercel installs fresh)
+.env
+.env.*
+**/.env
+**/.env.*
+!**/.env.example
+.vercel
+node_modules
+**/node_modules
+**/dist
+brand
