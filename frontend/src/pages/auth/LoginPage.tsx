@@ -78,7 +78,16 @@ export default function LoginPage() {
         </div>
 
         <div style={{ position: 'relative', fontSize: 13, color: 'rgba(255,255,255,.55)' }}>
-          A <span style={{ color: '#fff', fontWeight: 600 }}>BMM Creations</span> product
+          A{' '}
+          <a
+            href="https://bmmcreations.co.ke"
+            target="_blank"
+            rel="noopener noreferrer"
+            style={{ color: '#fff', fontWeight: 600, textDecoration: 'underline', textUnderlineOffset: 3, textDecorationColor: 'rgba(255,255,255,.35)' }}
+          >
+            BMM Creations
+          </a>{' '}
+          product
         </div>
       </aside>
 
