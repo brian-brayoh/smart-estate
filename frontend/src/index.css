@@ -56,3 +56,19 @@ input, select, textarea { font-family: inherit; }
 .badge-manual    { background: #F1F5F9; color: #64748B; }
 .badge-guard     { background: #DBEAFE; color: #1E40AF; }
 .badge-caretaker { background: #EDE9FE; color: #5B21B6; }
+
+/* ── Login page ─────────────────────────────────── */
+.login-shell { min-height: 100vh; display: flex; background: var(--bg); }
+.login-brand {
+  position: relative; overflow: hidden; flex: 0 0 46%; max-width: 620px;
+  background: var(--primary-dark); padding: 48px 56px;
+  display: flex; flex-direction: column; justify-content: space-between; gap: 40px;
+}
+.login-brand-art { position: absolute; right: -140px; bottom: -60px; width: 560px; height: auto; opacity: .07; }
+.login-main { flex: 1; display: flex; align-items: center; justify-content: center; padding: 40px 24px; }
+.login-mobile-logo { display: none; height: 40px; width: auto; margin-bottom: 32px; }
+@media (max-width: 900px) {
+  .login-brand { display: none; }
+  .login-mobile-logo { display: block; }
+  .login-main { align-items: flex-start; padding-top: 56px; }
+}
