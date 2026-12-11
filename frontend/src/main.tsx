@@ -5,6 +5,7 @@ import { AuthProvider, useAuth } from './lib/auth'
 import './index.css'
 
 import LoginPage from './pages/auth/LoginPage'
+import LandingPage from './pages/landing/LandingPage'
 import AppShell from './components/layout/AppShell'
 import DashboardPage from './pages/dashboard/DashboardPage'
 import HousesPage from './pages/houses/HousesPage'
@@ -26,14 +27,22 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
   return <>{children}</>
 }
 
+// Home page for visitors; signed-in users go straight to their dashboard
+function HomeRoute({ signIn = false }: { signIn?: boolean }) {
+  const { user, loading } = useAuth()
+  if (loading) return null
+  if (user) return <Navigate to="/dashboard" replace />
+  return signIn ? <LoginPage /> : <LandingPage />
+}
+
 function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
         <Routes>
-          <Route path="/login" element={<LoginPage />} />
-          <Route path="/" element={<ProtectedRoute><AppShell /></ProtectedRoute>}>
-            <Route index element={<Navigate to="/dashboard" replace />} />
+          <Route path="/" element={<HomeRoute />} />
+          <Route path="/login" element={<HomeRoute signIn />} />
+          <Route element={<ProtectedRoute><AppShell /></ProtectedRoute>}>
             <Route path="dashboard" element={<DashboardPage />} />
             <Route path="estates" element={<EstatesPage />} />
             <Route path="profile" element={<ProfilePage />} />
@@ -47,7 +56,7 @@ function App() {
             <Route path="visitors" element={<VisitorsPage />} />
             <Route path="staff" element={<StaffPage />} />
           </Route>
-          <Route path="*" element={<Navigate to="/dashboard" replace />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </AuthProvider>
     </BrowserRouter>

@@ -10,7 +10,7 @@ export default function AppShell() {
 
   function handleLogout() {
     logout()
-    navigate('/login')
+    navigate('/')
   }
 
   const { warningVisible, secondsLeft, stayLoggedIn } = useInactivityTimeout({
